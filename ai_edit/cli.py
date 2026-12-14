@@ -7,6 +7,7 @@ import sys
 from importlib import resources
 from pathlib import Path
 from typing import Dict, List, Optional
+from datetime import datetime
 
 import click
 
@@ -17,6 +18,7 @@ from .core.context import ContextBuilder
 from .core.file_manager import FileManager
 from .utils.diff import apply_diff
 from .utils.parser import parse_ai_response
+from ai_edit.core.pipeline import ValidationError, validate_response
 
 # ---------------------------------------------------------------------------
 # Canonical few-shot examples
@@ -481,6 +483,8 @@ def edit(
         click.echo(f"Error initializing AI client: {e}", err=True)
         sys.exit(1)
 
+    current_dt = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    click.echo(f"[{current_dt}]")
     # Always show what the user provided
     if description:
         click.echo(f"Description: {description}")
@@ -560,6 +564,28 @@ def edit(
         if verbose:
             click.echo("\nAI Response Received:")
             click.echo("--------------------\n" + ai_response_text + "\n--------------------")
+
+        # ------------------------------------------------------------------
+        # Optional strict validation according to the JSON array schema.
+        # When the feature flag AI_EDIT_VALIDATE_RESPONSES is *not* set the
+        # helper becomes a no-op and simply returns an empty list.
+        # Print current datetime before displaying AI response
+        # ------------------------------------------------------------------
+        try:
+            _ = validate_response(ai_response_text)
+        except ValidationError as ve:
+            click.echo("\nAI response failed schema validation:", err=True)
+            click.echo(str(ve), err=True)
+            # Provide a helpful hint when running in verbose mode
+            if not verbose:
+                click.echo(
+                    "Re-run with '--verbose' to inspect the raw assistant output.",
+                    err=True,
+                )
+            else:
+                click.echo("\nAssistant output (truncated):", err=True)
+                click.echo(ai_response_text[:500] + ("…" if len(ai_response_text) > 500 else ""), err=True)
+            sys.exit(1)
 
         operations = parse_ai_response(ai_response_text)
         if not operations or all(op.get("type") == "modify_file" for op in operations):
@@ -713,7 +739,6 @@ def default_edit(ctx: click.Context, args):
     else:
         # Fallback – should never be reached by normal user input.
         click.echo(ctx.get_help())
-
 
 def main():
     """Main entry point for the CLI"""

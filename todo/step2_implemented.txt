@@ -1,0 +1,16 @@
+Changes implemented (Step 2 from todo/steps.txt):
+
+1. ai_edit/core/pipeline.py (NEW)
+   • Introduces `validate_response` and accompanying `ValidationError`.
+   • Performs schema validation when environment variable
+     `AI_EDIT_VALIDATE_RESPONSES` is truthy; otherwise it short-circuits.
+
+2. ai_edit/cli.py
+   • Imports the new validation helpers.
+   • After receiving the AI response, invokes `validate_response`.
+   • Displays clear, user-friendly error messages when validation fails and
+     exits with a non-zero status code.
+   • Provides additional context when `--verbose` is enabled.
+
+These modifications integrate the updated parsing/validation pipeline into
+the CLI, fulfilling Step 2 requirements.

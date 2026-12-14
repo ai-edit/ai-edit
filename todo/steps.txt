@@ -1,0 +1,16 @@
+Files requiring changes and summary of required modifications:
+
+1. ai_edit/utils/parser.py
+   - Update the response parsing logic to validate and interpret the new JSON array schema (path, action, content, etc.) as detailed in response_schema.txt.
+
+2. ai_edit/cli.py
+   - Adjust CLI interface to display informative error messages when the AI response fails schema validation and to integrate updated parsing from parser.py.
+
+3. ai_edit/schema.py
+   - Although largely implemented, minor tweaks may be needed to align field constraints (e.g., default handling for `is_binary`, enforcement of `"patch_format": "unified_diff"`).
+
+4. tests/test_schema_validation.py
+   - Add unit tests covering valid and invalid AI responses according to the updated schema specification.
+
+5. docs/usage.md
+   - Document the new response format, providing examples that conform to response_schema.txt.

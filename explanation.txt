@@ -1,0 +1,19 @@
+Inspection of todo/steps.txt lists five required modification steps.
+A follow-up file, todo/step2_implemented.txt, documents the completion of
+only Step 2 (“ai_edit/cli.py” CLI adjustments plus new validation helpers).
+
+No similar “*_implemented.txt” (or other evidence) exists for the remaining
+steps, so Steps 1, 3, 4, and 5 are still outstanding.
+
+Missing step with the highest priority (Step 1):
+
+1. ai_edit/utils/parser.py
+   • Update the response-parsing logic to understand and validate the new
+     JSON-array response schema described in `response_schema.txt` (fields
+     such as `path`, `action`, `content`, `is_binary`, and
+     `"patch_format": "unified_diff"`).
+   • Ensure robust error handling when the AI’s response deviates from this
+     schema so downstream components receive well-structured data.
+
+Until this parser update is implemented, subsequent components relying on
+parsed AI responses cannot function correctly with the new schema.
